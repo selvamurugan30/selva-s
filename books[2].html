@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Books by Department</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #fff;
+    }
+    h1 {
+      text-align: center;
+    }
+    #searchInput {
+      width: 300px;
+      padding: 8px;
+      font-size: 16px;
+      margin: 20px auto;
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="deptTitle">Department</h1>
+  <input type="text" id="searchInput" placeholder="Search by title or author..." />
+
+  <table id="booksTable">
+    <thead>
+      <tr>
+        <th>Acc No</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Year</th>
+        <th>Price</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const department = params.get("department") || "Unknown";
+    document.getElementById("deptTitle").textContent = `Books in ${department} Department`;
+
+    let allBooks = [];
+
+    fetch("excel-to-json.json")
+      .then(response => response.json())
+      .then(data => {
+        allBooks = data.Sheet1.filter(
+          book => book.Department && book.Department.toUpperCase() === department.toUpperCase()
+        );
+        renderTable(allBooks);
+      })
+      .catch(err => {
+        document.body.innerHTML += "<p>Error loading book data.</p>";
+        console.error(err);
+      });
+
+    function renderTable(books) {
+      const tbody = document.querySelector("#booksTable tbody");
+      tbody.innerHTML = "";
+      books.forEach(book => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${book.Acc_No}</td>
+          <td>${book.Title}</td>
+          <td>${book.Author1}</td>
+          <td>${book.Year_of_Pub}</td>
+          <td>${book.Price}</td>
+          <td>${book.Status}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", function () {
+      const query = this.value.toLowerCase();
+      const filtered = allBooks.filter(book =>
+        (book.Title && book.Title.toLowerCase().includes(query)) ||
+        (book.Author1 && book.Author1.toLowerCase().includes(query))
+      );
+      renderTable(filtered);
+    });
+  </script>
+</body>
+</html>
